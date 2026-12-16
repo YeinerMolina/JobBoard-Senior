@@ -79,18 +79,33 @@
             if (!$form.data('validator')) $.validator.unobtrusive.parse($form);
             if (!$form.valid()) return false;
 
+            showFieldErrors(this, {});
             $('#btnCreate').prop('disabled', true).append(' <span class="spinner-border spinner-border-sm"></span>');
         }
         function crudSuccess(res) {
-            if (!res || !res.ok) {
-                crudFailure(res); return;
+            if (!res) {
+                crudFailure(); return;
+            }
+            if (!res.ok) {
+                showFieldErrors(this, res.errors || {});
+                showToast(res.message || 'Hubo un problema al procesar la solicitud', true);
+                return;
             }
             showToast(res.message || 'Operación exitosa');
             setTimeout(function () {
                 window.location = '@Url.Action("Index", "Recruiter")';
             }, 1000);
         }
-        function crudFailure(err) {
+        /** Usa text() porque el showErrors() propio del validador insertaría los mensajes como HTML. */
+        function showFieldErrors(form, errors) {
+            $(form).find('[data-valmsg-for]').each(function () {
+                var message = errors[$(this).attr('data-valmsg-for')] || '';
+                $(this).text(message)
+                    .toggleClass('field-validation-error', !!message)
+                    .toggleClass('field-validation-valid', !message);
+            });
+        }
+        function crudFailure() {
             showToast('Hubo un problema al procesar la solicitud', true);
         }
         function crudComplete() {

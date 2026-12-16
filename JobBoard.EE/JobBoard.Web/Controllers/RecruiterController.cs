@@ -49,7 +49,7 @@ namespace JobBoard.Web.Controllers
             if (!ModelState.IsValid)
             {
                 if (Request.IsAjaxRequest())
-                    return Json(new { ok = false, message = "Datos inválidos" });
+                    return Json(new { ok = false, message = "Revise los campos marcados.", errors = GetFieldErrors() });
                 vm.ContractTypeOptions = GetContractTypeOptions();
                 return View(vm);
             }
@@ -138,6 +138,13 @@ namespace JobBoard.Web.Controllers
             Service.Delete(id);
 
             return Json(new { ok = true, id, message = "Oferta eliminada" });
+        }
+
+        private Dictionary<string, string> GetFieldErrors()
+        {
+            return ModelState
+                .Where(x => x.Value.Errors.Count > 0)
+                .ToDictionary(x => x.Key, x => x.Value.Errors[0].ErrorMessage);
         }
 
         private static string GetDisplayName(Enum value)
