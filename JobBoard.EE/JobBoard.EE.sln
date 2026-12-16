@@ -17,6 +17,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JobBoard.Web", "JobBoard.We
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JobBoard.Common", "JobBoard.Common\JobBoard.Common.csproj", "{F2FDBE61-4942-4F6A-81F4-517B8E8CBA3B}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "JobBoard.Tests", "JobBoard.Tests\JobBoard.Tests.csproj", "{6B0F3C52-7D1E-4C8A-9F53-2E8A41D7B960}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -51,6 +53,10 @@ Global
 		{F2FDBE61-4942-4F6A-81F4-517B8E8CBA3B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F2FDBE61-4942-4F6A-81F4-517B8E8CBA3B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F2FDBE61-4942-4F6A-81F4-517B8E8CBA3B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6B0F3C52-7D1E-4C8A-9F53-2E8A41D7B960}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6B0F3C52-7D1E-4C8A-9F53-2E8A41D7B960}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6B0F3C52-7D1E-4C8A-9F53-2E8A41D7B960}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6B0F3C52-7D1E-4C8A-9F53-2E8A41D7B960}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

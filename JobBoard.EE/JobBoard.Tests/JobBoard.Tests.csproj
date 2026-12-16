@@ -1,0 +1,34 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="MSTest.TestAdapter" Version="3.6.4" />
+    <PackageReference Include="MSTest.TestFramework" Version="3.6.4" />
+    <PackageReference Include="Moq" Version="4.20.72" />
+    <PackageReference Include="AutoMapper" Version="10.1.1" />
+    <PackageReference Include="EntityFramework" Version="6.4.4" />
+    <PackageReference Include="Microsoft.AspNet.Mvc" Version="5.2.9" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Extensions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\JobBoard.Common\JobBoard.Common.csproj" />
+    <ProjectReference Include="..\JobBoard.Data\JobBoard.Data.csproj" />
+    <ProjectReference Include="..\JobBoard.Domain\JobBoard.Domain.csproj" />
+    <ProjectReference Include="..\JobBoard.Dtos\JobBoard.Dtos.csproj" />
+    <ProjectReference Include="..\JobBoard.Mapping\JobBoard.Mapping.csproj" />
+    <ProjectReference Include="..\JobBoard.Services\JobBoard.Services.csproj" />
+    <ProjectReference Include="..\JobBoard.Web\JobBoard.Web.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -5,7 +5,11 @@ namespace JobBoard.Data
 {
     public partial class AppDbContext : DbContext
     {
-        public AppDbContext() : base("name=AppDbConnection")
+        public AppDbContext() : this("name=AppDbConnection")
+        {
+        }
+
+        public AppDbContext(string connectionString) : base(connectionString)
         {
             this.Configuration.LazyLoadingEnabled = false;
             this.Configuration.ProxyCreationEnabled = false;
