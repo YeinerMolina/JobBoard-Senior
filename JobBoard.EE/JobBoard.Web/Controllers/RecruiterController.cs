@@ -4,11 +4,9 @@ using JobBoard.Services.Contracts;
 using JobBoard.Web.Models.ViewModels.Recruiter;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Net;
 using System.Web.Mvc;
-using System.Reflection;
 
 namespace JobBoard.Web.Controllers
 {
@@ -161,13 +159,6 @@ namespace JobBoard.Web.Controllers
                 .ToDictionary(x => x.Key, x => x.Value.Errors[0].ErrorMessage);
         }
 
-        private static string GetDisplayName(Enum value)
-        {
-            var member = value.GetType().GetMember(value.ToString()).FirstOrDefault();
-            var attr = member?.GetCustomAttribute<DisplayAttribute>();
-            return attr?.Name ?? value.ToString();
-        }
-
         private static IEnumerable<SelectListItem> GetContractTypeOptions(ContractType? selected = null, bool includeUndefined = false)
         {
             var all = Enum.GetValues(typeof(ContractType)).Cast<ContractType>();
@@ -175,7 +166,7 @@ namespace JobBoard.Web.Controllers
 
             return all.Select(x => new SelectListItem
             {
-                Text = GetDisplayName(x),
+                Text = x.GetDisplayName(),
                 Value = ((int)x).ToString(),
                 Selected = selected.HasValue && x == selected.Value
             });

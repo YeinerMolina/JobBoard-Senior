@@ -22,6 +22,7 @@ namespace JobBoard.Web.Models.ViewModels.Candidate
         public string Location { get; set; }
         public decimal Salary { get; set; }
         public string ContractType { get; set; }
+        public string ContractTypeName { get; set; }
         public DateTime PublishedAt { get; set; }
     }
 }

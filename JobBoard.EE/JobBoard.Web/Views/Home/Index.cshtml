@@ -4,7 +4,8 @@
     var locations = Model.Where(x => !string.IsNullOrWhiteSpace(x.Location))
                          .Select(x => x.Location).Distinct().OrderBy(x => x).ToList();
     var contracts = Model.Where(x => !string.IsNullOrWhiteSpace(x.ContractType))
-                         .Select(x => x.ContractType).Distinct().OrderBy(x => x).ToList();
+                         .GroupBy(x => x.ContractType).Select(g => g.First())
+                         .OrderBy(x => x.ContractTypeName).ToList();
     string FormatMoney(decimal v) => v <= 0 ? "A convenir" : v.ToString("C0");
 }
 
@@ -33,7 +34,7 @@
                     <option value="">Todos los contratos</option>
                     @foreach (var ct in contracts)
                     {
-                        <option value="@ct">@ct</option>
+                        <option value="@ct.ContractType">@ct.ContractTypeName</option>
                     }
                 </select>
             </div>
@@ -76,7 +77,7 @@
                         <div class="card-body d-flex flex-column">
                             <div class="d-flex align-items-start justify-content-between">
                                 <h3 class="h5 card-title mb-2">@x.Title</h3>
-                                <span class="badge bg-primary-subtle text-primary">@x.ContractType</span>
+                                <span class="badge bg-primary-subtle text-primary">@x.ContractTypeName</span>
                             </div>
                             <p class="mb-1 text-secondary">
                                 <span class="me-2"><i class="fa-solid fa-location-dot"></i> @x.Location</span>
