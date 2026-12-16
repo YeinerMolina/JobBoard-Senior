@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace JobBoard.Dtos
@@ -43,5 +44,30 @@ namespace JobBoard.Dtos
         Deleted,
         NotFound,
         HasApplications
+    }
+
+    public class JobOfferSearchDto
+    {
+        public string Text { get; set; }
+        public string Location { get; set; }
+        public string ContractType { get; set; }
+        public string Sort { get; set; }
+        public int Page { get; set; } = 1;
+    }
+
+    public class JobOfferSearchResultDto
+    {
+        public IEnumerable<JobOfferListDto> Items { get; set; }
+        public int TotalCount { get; set; }
+        public int Page { get; set; }
+        public int TotalPages { get; set; }
+        public string Sort { get; set; }
+        public string ContractType { get; set; }
+    }
+
+    public class JobOfferFilterOptionsDto
+    {
+        public IEnumerable<string> Locations { get; set; }
+        public IEnumerable<string> ContractTypes { get; set; }
     }
 }

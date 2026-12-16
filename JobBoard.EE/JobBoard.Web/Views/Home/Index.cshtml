@@ -1,12 +1,12 @@
-﻿@model IEnumerable<JobBoard.Web.Models.ViewModels.Candidate.JobOfferListItem>
+﻿@model JobBoard.Web.Models.ViewModels.Candidate.JobOfferIndex
 @{
     ViewBag.Title = "Ofertas de empleo en Colombia";
-    var locations = Model.Where(x => !string.IsNullOrWhiteSpace(x.Location))
-                         .Select(x => x.Location).Distinct().OrderBy(x => x).ToList();
-    var contracts = Model.Where(x => !string.IsNullOrWhiteSpace(x.ContractType))
-                         .GroupBy(x => x.ContractType).Select(g => g.First())
-                         .OrderBy(x => x.ContractTypeName).ToList();
+    var contracts = Model.ContractTypes.OrderBy(x => x.Name).ToList();
+    var hasFilters = !string.IsNullOrWhiteSpace(Model.Text) || !string.IsNullOrWhiteSpace(Model.Location) || Model.Contract != null;
+    var firstPage = Math.Max(1, Model.Page - 2);
+    var lastPage = Math.Min(Model.TotalPages, Model.Page + 2);
     string FormatMoney(decimal v) => v <= 0 ? "A convenir" : v.ToString("C0");
+    string PageUrl(int page) => Url.Action("Index", "Home", new { q = Model.Text, loc = Model.Location, contract = Model.Contract, sort = Model.Sort, page });
 }
 
 <div class="container py-5">
@@ -16,62 +16,62 @@
             Explora ofertas activas y aplica en minutos.
         </p>
 
-        <div class="row g-2 justify-content-center">
-            <div class="col-12 col-md-5">
-                <input id="q" type="search" class="form-control form-control-lg" placeholder="Buscar por título o descripción…" />
+        <form id="filters" method="get" action="@Url.Action("Index", "Home")" class="row g-2 justify-content-center">
+            <div class="col-12 col-md-4">
+                <input id="q" name="q" type="search" value="@Model.Text" class="form-control form-control-lg" placeholder="Buscar por título o descripción…" />
             </div>
-            <div class="col-6 col-md-3">
-                <select id="loc" class="form-select form-select-lg">
+            <div class="col-6 col-md-2">
+                <select id="loc" name="loc" class="form-select form-select-lg">
                     <option value="">Todas las ciudades</option>
-                    @foreach (var loc in locations)
+                    @foreach (var loc in Model.Locations)
                     {
-                        <option value="@loc">@loc</option>
+                        <option value="@loc" selected="@(loc == Model.Location)">@loc</option>
                     }
                 </select>
             </div>
             <div class="col-6 col-md-2">
-                <select id="contract" class="form-select form-select-lg">
+                <select id="contract" name="contract" class="form-select form-select-lg">
                     <option value="">Todos los contratos</option>
                     @foreach (var ct in contracts)
                     {
-                        <option value="@ct.ContractType">@ct.ContractTypeName</option>
+                        <option value="@ct.Value" selected="@(ct.Value == Model.Contract)">@ct.Name</option>
                     }
                 </select>
             </div>
-            <div class="col-12 col-md-2">
-                <select id="sort" class="form-select form-select-lg">
-                    <option value="date_desc">Más recientes</option>
-                    <option value="date_asc">Más antiguas</option>
-                    <option value="salary_desc">Mejor salario</option>
-                    <option value="salary_asc">Menor salario</option>
+            <div class="col-8 col-md-2">
+                <select id="sort" name="sort" class="form-select form-select-lg">
+                    <option value="date_desc" selected="@(Model.Sort == "date_desc")">Más recientes</option>
+                    <option value="date_asc" selected="@(Model.Sort == "date_asc")">Más antiguas</option>
+                    <option value="salary_desc" selected="@(Model.Sort == "salary_desc")">Mejor salario</option>
+                    <option value="salary_asc" selected="@(Model.Sort == "salary_asc")">Menor salario</option>
                 </select>
             </div>
-        </div>
+            <div class="col-4 col-md-2">
+                <button type="submit" class="btn btn-primary btn-lg w-100">Buscar</button>
+            </div>
+        </form>
 
         <div class="mt-3 text-muted" id="counter">
-            @Model.Count() oferta(s) disponible(s)
+            @Model.TotalCount oferta(s) disponible(s)
         </div>
     </section>
 
     <section id="cards" class="row g-4">
-        @if (!Model.Any())
+        @if (!Model.Items.Any())
         {
             <div class="col-12">
                 <div class="alert alert-info shadow-sm">
-                    No hay ofertas publicadas aún. ¡Vuelve pronto!
+                    @(hasFilters ? "No encontramos ofertas con esos filtros." : "No hay ofertas publicadas aún. ¡Vuelve pronto!")
                 </div>
             </div>
         }
         else
         {
-            foreach (var x in Model)
+            foreach (var x in Model.Items)
             {
                 <div class="col-12 col-md-6 col-lg-4 offer"
                      data-id="@x.Id"
                      data-title="@x.Title"
-                     data-location="@x.Location"
-                     data-contract="@x.ContractType"
-                     data-salary="@x.Salary"
                      data-date="@(x.PublishedAt.ToString("s") + "Z")">
                     <div class="card h-100 shadow-sm border-0">
                         <div class="card-body d-flex flex-column">
@@ -103,6 +103,52 @@
             }
         }
     </section>
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="mt-4" aria-label="Paginación">
+            <ul class="pagination justify-content-center flex-wrap">
+                @if (Model.Page > 1)
+                {
+                    <li class="page-item"><a class="page-link" href="@PageUrl(Model.Page - 1)">Anterior</a></li>
+                }
+                else
+                {
+                    <li class="page-item disabled"><span class="page-link">Anterior</span></li>
+                }
+                @if (firstPage > 1)
+                {
+                    <li class="page-item"><a class="page-link" href="@PageUrl(1)">1</a></li>
+                    if (firstPage > 2)
+                    {
+                        <li class="page-item disabled"><span class="page-link">…</span></li>
+                    }
+                }
+                @for (var p = firstPage; p <= lastPage; p++)
+                {
+                    <li class="page-item @(p == Model.Page ? "active" : "")">
+                        <a class="page-link" href="@PageUrl(p)">@p</a>
+                    </li>
+                }
+                @if (lastPage < Model.TotalPages)
+                {
+                    if (lastPage < Model.TotalPages - 1)
+                    {
+                        <li class="page-item disabled"><span class="page-link">…</span></li>
+                    }
+                    <li class="page-item"><a class="page-link" href="@PageUrl(Model.TotalPages)">@Model.TotalPages</a></li>
+                }
+                @if (Model.Page < Model.TotalPages)
+                {
+                    <li class="page-item"><a class="page-link" href="@PageUrl(Model.Page + 1)">Siguiente</a></li>
+                }
+                else
+                {
+                    <li class="page-item disabled"><span class="page-link">Siguiente</span></li>
+                }
+            </ul>
+        </nav>
+    }
 
     <section class="mt-5">
         <div class="p-4 rounded-3 bg-light border">
@@ -154,12 +200,8 @@
 @section scripts{
     <script>
         (function () {
-            const $q = document.getElementById('q');
-            const $loc = document.getElementById('loc');
-            const $ct = document.getElementById('contract');
-            const $sort = document.getElementById('sort');
+            const $filters = document.getElementById('filters');
             const $cards = document.getElementById('cards');
-            const $counter = document.getElementById('counter');
 
             const items = Array.from($cards.querySelectorAll('.offer'));
             const applyModalEl = document.getElementById('applyModal');
@@ -169,8 +211,6 @@
             const applyMessage = document.getElementById('apply-message');
             const applySubmit = document.getElementById('apply-submit');
             const applyGenericError = 'No se pudo enviar la postulación. Intenta de nuevo en unos minutos.';
-
-            function normalize(s) { return (s || '').toString().toLowerCase().trim(); }
 
             // Date.UTC sobre la fecha local evita que un cambio de horario de verano altere la cuenta de días.
             function calendarDay(date) {
@@ -189,21 +229,6 @@
                 items.forEach(el => {
                     el.querySelector('.published-at').textContent = formatPublished(new Date(el.dataset.date), now);
                 });
-            }
-
-            function applyFilters() {
-                const q = normalize($q.value), loc = normalize($loc.value), ct = normalize($ct.value);
-                let shown = 0;
-                items.forEach(el => {
-                    const t = normalize(el.dataset.title), l = normalize(el.dataset.location), c = normalize(el.dataset.contract);
-                    const visible = (!q || t.includes(q)) && (!loc || l === loc) && (!ct || c === ct);
-                    el.style.display = visible ? '' : 'none';
-                    if (visible) shown++;
-                });
-                $counter.textContent = `${shown} oferta(s) visible(s)`;
-            }
-
-            function applySort() {
             }
 
             $cards.addEventListener('click', function (e) {
@@ -246,13 +271,8 @@
             });
 
             showPublished();
-            applySort();
-            applyFilters();
 
-            $q.addEventListener('input', applyFilters);
-            $loc.addEventListener('change', applyFilters);
-            $ct.addEventListener('change', applyFilters);
-            $sort.addEventListener('change', applySort);
+            $filters.querySelectorAll('select').forEach(el => el.addEventListener('change', () => $filters.submit()));
         })();
     </script>
 }

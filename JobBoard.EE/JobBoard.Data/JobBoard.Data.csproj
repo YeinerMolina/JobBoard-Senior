@@ -69,6 +69,10 @@
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\JobBoard.Common\JobBoard.Common.csproj">
+      <Project>{F2FDBE61-4942-4F6A-81F4-517B8E8CBA3B}</Project>
+      <Name>JobBoard.Common</Name>
+    </ProjectReference>
     <ProjectReference Include="..\JobBoard.Domain\JobBoard.Domain.csproj">
       <Project>{22A05570-B4B4-4633-B37B-61CDF2B119A2}</Project>
       <Name>JobBoard.Domain</Name>

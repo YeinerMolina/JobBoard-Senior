@@ -60,12 +60,76 @@ namespace JobBoard.Tests
         [DataRow("Freelance", "Freelance")]
         public void CandidateListing_ShowsContractInSpanish_AndKeepsUnknownValues(string contractType, string expectedName)
         {
-            _service.Setup(x => x.List(true)).Returns(new[] { new JobOfferListDto { Id = 1, ContractType = contractType } });
+            _service.Setup(x => x.SearchActive(It.IsAny<JobOfferSearchDto>())).Returns(new JobOfferSearchResultDto
+            {
+                Items = new[] { new JobOfferListDto { Id = 1, ContractType = contractType } }
+            });
+            _service.Setup(x => x.GetActiveFilterOptions()).Returns(new JobOfferFilterOptionsDto
+            {
+                Locations = new string[0],
+                ContractTypes = new[] { contractType }
+            });
 
-            var view = (ViewResult)new HomeController(_service.Object, AppMapper.Create()).Index();
+            var view = (ViewResult)new HomeController(_service.Object, AppMapper.Create()).Index(null, null, null, null);
 
-            var offers = (IEnumerable<JobOfferListItem>)view.Model;
-            Assert.AreEqual(expectedName, offers.Single().ContractTypeName);
+            var model = (JobOfferIndex)view.Model;
+            Assert.AreEqual(expectedName, model.Items.Single().ContractTypeName);
+            Assert.AreEqual(expectedName, model.ContractTypes.Single().Name);
+            Assert.AreEqual(contractType, model.ContractTypes.Single().Value);
+        }
+
+        [TestMethod]
+        public void CandidateListing_BindsTheSearchFromTheQueryString_AndKeepsItForTheView()
+        {
+            _service.Setup(x => x.SearchActive(It.Is<JobOfferSearchDto>(s =>
+                    s.Text == "angular" && s.Location == "Bogotá" && s.ContractType == "FullTime" && s.Sort == "salary_asc" && s.Page == 2)))
+                .Returns(new JobOfferSearchResultDto
+                {
+                    Items = new[] { new JobOfferListDto { Id = 5, Title = "Frontend", ContractType = "FullTime" } },
+                    TotalCount = 15,
+                    Page = 2,
+                    TotalPages = 2,
+                    Sort = "salary_asc",
+                    ContractType = "FullTime"
+                });
+            _service.Setup(x => x.GetActiveFilterOptions()).Returns(new JobOfferFilterOptionsDto
+            {
+                Locations = new[] { "Bogotá", "Cali" },
+                ContractTypes = new[] { "FullTime" }
+            });
+
+            var view = (ViewResult)QueryStringGet.Send(new HomeController(_service.Object, AppMapper.Create()), "Index",
+                "q=angular&loc=Bogot%C3%A1&contract=FullTime&sort=salary_asc&page=2");
+
+            var model = (JobOfferIndex)view.Model;
+            Assert.AreEqual("angular", model.Text);
+            Assert.AreEqual("Bogotá", model.Location);
+            Assert.AreEqual("FullTime", model.Contract);
+            Assert.AreEqual("salary_asc", model.Sort);
+            Assert.AreEqual(2, model.Page);
+            Assert.AreEqual(2, model.TotalPages);
+            Assert.AreEqual(15, model.TotalCount);
+            CollectionAssert.AreEqual(new[] { "Frontend" }, model.Items.Select(x => x.Title).ToArray());
+            CollectionAssert.AreEqual(new[] { "Bogotá", "Cali" }, model.Locations.ToArray());
+        }
+
+        [TestMethod]
+        public void CandidateListing_WithoutQueryString_AsksForTheFirstPage()
+        {
+            _service.Setup(x => x.SearchActive(It.Is<JobOfferSearchDto>(s =>
+                    s.Text == null && s.Location == null && s.ContractType == null && s.Sort == null && s.Page == 1)))
+                .Returns(new JobOfferSearchResultDto { Items = new JobOfferListDto[0], Page = 1, TotalPages = 1, Sort = "date_desc" });
+            _service.Setup(x => x.GetActiveFilterOptions()).Returns(new JobOfferFilterOptionsDto
+            {
+                Locations = new string[0],
+                ContractTypes = new string[0]
+            });
+
+            var view = (ViewResult)QueryStringGet.Send(new HomeController(_service.Object, AppMapper.Create()), "Index", "");
+
+            var model = (JobOfferIndex)view.Model;
+            Assert.AreEqual(1, model.Page);
+            Assert.AreEqual("date_desc", model.Sort);
         }
 
         [TestMethod]

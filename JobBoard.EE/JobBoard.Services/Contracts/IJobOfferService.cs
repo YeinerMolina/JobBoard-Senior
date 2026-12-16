@@ -10,6 +10,8 @@ namespace JobBoard.Services.Contracts
     public interface IJobOfferService
     {
         IEnumerable<JobOfferListDto> List(bool onlyActive = true);
+        JobOfferSearchResultDto SearchActive(JobOfferSearchDto search);
+        JobOfferFilterOptionsDto GetActiveFilterOptions();
         JobOfferListDto Get(int id);
         JobOfferListDto Create(JobOfferCreateDto dto);
         JobOfferUpdateResult Update(int id, JobOfferUpdateDto dto);
