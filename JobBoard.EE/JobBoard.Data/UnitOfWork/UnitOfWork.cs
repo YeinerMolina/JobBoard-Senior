@@ -1,6 +1,4 @@
-﻿using JobBoard.Data.Repository;
-using System;
-using System.Collections.Generic;
+﻿using System;
 using System.Data.Entity;
 using System.Threading.Tasks;
 using System.Threading;
@@ -10,7 +8,6 @@ namespace JobBoard.Data.UnitOfWork
     public class UnitOfWork : IUnitOfWork
     {
         private readonly AppDbContext _ctx;
-        private readonly IDictionary<Type, object> _repositories = new Dictionary<Type, object>();
 
         public UnitOfWork(AppDbContext ctx)
         {
@@ -19,15 +16,6 @@ namespace JobBoard.Data.UnitOfWork
             _ctx.Configuration.LazyLoadingEnabled = false;
             _ctx.Configuration.ProxyCreationEnabled = false;
             _ctx.Configuration.AutoDetectChangesEnabled = true;
-        }
-
-        public IRepository<T> Repository<T>() where T : class
-        {
-            var t = typeof(T);
-            if (!_repositories.ContainsKey(t))
-                _repositories[t] = new JobBoard.Data.Repository.Repository<T>(_ctx); 
-
-            return (IRepository<T>)_repositories[t];
         }
 
         public int SaveChanges() => _ctx.SaveChanges();

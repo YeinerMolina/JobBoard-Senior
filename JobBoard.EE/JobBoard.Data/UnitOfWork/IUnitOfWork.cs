@@ -1,5 +1,4 @@
-﻿using JobBoard.Data.Repository;
-using System;
+﻿using System;
 using System.Threading.Tasks;
 using System.Threading;
 
@@ -7,8 +6,6 @@ namespace JobBoard.Data.UnitOfWork
 {
     public interface IUnitOfWork : IDisposable
     {
-        IRepository<T> Repository<T>() where T : class;
-
         int SaveChanges();
         Task<int> SaveChangesAsync(CancellationToken ct = default(CancellationToken));
 

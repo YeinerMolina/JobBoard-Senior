@@ -53,9 +53,9 @@
   <ItemGroup>
     <Compile Include="AppDbContext.cs" />
     <Compile Include="Configurations\JobOfferMap.cs" />
-    <Compile Include="Repositories\IRepository.cs" />
+    <Compile Include="Repositories\IJobOfferRepository.cs" />
     <Compile Include="UnitOfWork\IUnitOfWork.cs" />
-    <Compile Include="Repositories\Repository.cs" />
+    <Compile Include="Repositories\JobOfferRepository.cs" />
     <Compile Include="UnitOfWork\UnitOfWork.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>

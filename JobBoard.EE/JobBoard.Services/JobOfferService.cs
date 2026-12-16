@@ -1,5 +1,4 @@
 ﻿using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using JobBoard.Data.Repository;
 using JobBoard.Data.UnitOfWork;
 using JobBoard.Domain.Entities;
@@ -7,47 +6,49 @@ using JobBoard.Dtos;
 using JobBoard.Services.Contracts;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace JobBoard.Services
 {
     public class JobOfferService : IJobOfferService
     {
-        public IUnitOfWork Uow { get; set; }
-        public IMapper Mapper { get; set; }
+        private readonly IJobOfferRepository _repository;
+        private readonly IUnitOfWork _uow;
+        private readonly IMapper _mapper;
 
-        private IRepository<JobOffer> Repo => Uow.Repository<JobOffer>();
+        public JobOfferService(IJobOfferRepository repository, IUnitOfWork uow, IMapper mapper)
+        {
+            _repository = repository;
+            _uow = uow;
+            _mapper = mapper;
+        }
 
         public IEnumerable<JobOfferListDto> List(bool onlyActive = true)
         {
-            var q = Repo.Query();
-            if (onlyActive) q = q.Where(x => x.IsActive);
-            return q.OrderByDescending(x => x.PublishedAt)
-                    .ProjectTo<JobOfferListDto>(Mapper.ConfigurationProvider)
-                    .ToList();
+            var offers = _repository.List(onlyActive);
+            return _mapper.Map<IEnumerable<JobOfferListDto>>(offers);
         }
 
         public JobOfferListDto Get(int id)
         {
-            var e = Repo.Find(id);
-            return e == null ? null : Mapper.Map<JobOfferListDto>(e);
+            var e = _repository.Find(id);
+            return e == null ? null : _mapper.Map<JobOfferListDto>(e);
         }
 
         public JobOfferListDto Create(JobOfferCreateDto dto)
         {
-            var e = Mapper.Map<JobOffer>(dto);
+            var e = _mapper.Map<JobOffer>(dto);
             if (e.PublishedAt == default) e.PublishedAt = DateTime.UtcNow;
-            Repo.Add(e);
-            Uow.SaveChanges();
-            return Mapper.Map<JobOfferListDto>(e);
+            _repository.Add(e);
+            _uow.SaveChanges();
+            return _mapper.Map<JobOfferListDto>(e);
         }
 
         public void Delete(int id)
         {
-            var e = Repo.Find(id);
+            var e = _repository.Find(id);
             if (e == null) return;
-            Repo.Remove(e);
-            Uow.SaveChanges();
+            _repository.Remove(e);
+            _uow.SaveChanges();
         }
 
         public void Apply(int offerId, string name, string email)
