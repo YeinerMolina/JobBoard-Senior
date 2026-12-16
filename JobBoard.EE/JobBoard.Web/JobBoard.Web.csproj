@@ -167,6 +167,7 @@
     <Compile Include="Models\ViewModels\Recruiter\JobOfferAdminListItem.cs" />
     <Compile Include="Models\ViewModels\Recruiter\JobOfferForm.cs" />
     <Compile Include="Models\ViewModels\Candidate\JobOfferIndex.cs" />
+    <Compile Include="Profiles\JobOfferViewModelProfile.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

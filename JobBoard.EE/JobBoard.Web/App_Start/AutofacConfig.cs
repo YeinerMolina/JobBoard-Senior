@@ -18,7 +18,7 @@ namespace JobBoard.Web.App_Start
             var builder = new ContainerBuilder();
             var webAsm = Assembly.GetExecutingAssembly();
 
-            builder.RegisterControllers(webAsm).PropertiesAutowired();
+            builder.RegisterControllers(webAsm);
             builder.RegisterFilterProvider();
 
             builder.RegisterType<AppDbContext>().InstancePerRequest();
@@ -33,8 +33,7 @@ namespace JobBoard.Web.App_Start
             builder.RegisterAssemblyTypes(jobBoardAssemblies)
                    .Where(t => t.Name.EndsWith("Service"))
                    .AsImplementedInterfaces()
-                   .InstancePerRequest()
-                   .PropertiesAutowired();
+                   .InstancePerRequest();
 
             builder.Register(ctx => new MapperConfiguration(cfg => cfg.AddMaps(jobBoardAssemblies)))
                    .AsSelf()

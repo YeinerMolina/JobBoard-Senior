@@ -1,4 +1,5 @@
-﻿using JobBoard.Common.Enums;
+﻿using AutoMapper;
+using JobBoard.Common.Enums;
 using JobBoard.Dtos;
 using JobBoard.Services.Contracts;
 using JobBoard.Web.Models.ViewModels.Recruiter;
@@ -12,25 +13,20 @@ namespace JobBoard.Web.Controllers
 {
     public class RecruiterController : Controller
     {
-        public IJobOfferService Service { get; set; }
+        private readonly IJobOfferService _service;
+        private readonly IMapper _mapper;
+
+        public RecruiterController(IJobOfferService service, IMapper mapper)
+        {
+            _service = service;
+            _mapper = mapper;
+        }
+
         public ActionResult Index()
         {
-            var items = Service.List(onlyActive: false);
+            var items = _service.List(onlyActive: false);
 
-            var vms = new List<JobOfferAdminListItem>();
-            foreach (var d in items)
-                vms.Add(new JobOfferAdminListItem
-                {
-                    Id = d.Id,
-                    Title = d.Title,
-                    Location = d.Location,
-                    Salary = d.Salary,
-                    ContractType = d.ContractType,
-                    PublishedAt = d.PublishedAt,
-                    IsActive = d.IsActive
-                });
-
-            return View(vms);
+            return View(_mapper.Map<IEnumerable<JobOfferAdminListItem>>(items));
         }
 
         public ActionResult Create()
@@ -56,16 +52,7 @@ namespace JobBoard.Web.Controllers
                 return View(vm);
             }
 
-            var dto = new JobOfferCreateDto
-            {
-                Title = vm.Title,
-                Description = vm.Description,
-                Location = vm.Location,
-                Salary = vm.Salary,
-                ContractType = vm.ContractType.ToString(),
-                IsActive = vm.IsActive
-            };
-            Service.Create(dto);
+            _service.Create(_mapper.Map<JobOfferCreateDto>(vm));
 
             if (Request.IsAjaxRequest())
                 return Json(new { ok = true, message = "Oferta creada" });
@@ -76,21 +63,11 @@ namespace JobBoard.Web.Controllers
 
         public ActionResult Edit(int id)
         {
-            var response = Service.Get(id);
+            var response = _service.Get(id);
             if (response == null) return HttpNotFound();
 
-            var vm = new JobOfferForm
-            {
-                Title = response.Title,
-                Description = response.Description,
-                Location = response.Location,
-                Salary = response.Salary,
-                ContractType = (ContractType)Enum.Parse(typeof(ContractType), response.ContractType, true),
-                IsActive = response.IsActive,
-                ContractTypeOptions = GetContractTypeOptions(
-                     (ContractType)Enum.Parse(typeof(ContractType), response.ContractType, true)
-                )
-            };
+            var vm = _mapper.Map<JobOfferForm>(response);
+            vm.ContractTypeOptions = GetContractTypeOptions(vm.ContractType);
             ViewBag.Id = id;
             return View(vm);
         }
@@ -125,7 +102,7 @@ namespace JobBoard.Web.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public ActionResult Toggle(int id)
         {
-            var dto = Service.Get(id);
+            var dto = _service.Get(id);
             if (dto == null) return Json(new { ok = false, message = "Oferta no encontrada" });
 
             var newActive = !dto.IsActive;
@@ -136,11 +113,11 @@ namespace JobBoard.Web.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public ActionResult DeleteConfirmed(int id)
         {
-            var dto = Service.Get(id);
+            var dto = _service.Get(id);
             if (dto == null)
                 return Json(new { ok = false, message = "La oferta ya no existe." });
 
-            Service.Delete(id);
+            _service.Delete(id);
 
             return Json(new { ok = true, id, message = "Oferta eliminada" });
         }
