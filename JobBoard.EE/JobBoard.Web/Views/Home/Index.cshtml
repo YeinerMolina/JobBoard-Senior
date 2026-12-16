@@ -65,15 +65,13 @@
         {
             foreach (var x in Model)
             {
-                var days = (int)(DateTime.UtcNow - x.PublishedAt.ToUniversalTime()).TotalDays;
-                var when = days <= 0 ? "Hoy" : (days == 1 ? "Ayer" : $"Hace {days} días");
                 <div class="col-12 col-md-6 col-lg-4 offer"
                      data-id="@x.Id"
                      data-title="@x.Title"
                      data-location="@x.Location"
                      data-contract="@x.ContractType"
                      data-salary="@x.Salary"
-                     data-date="@x.PublishedAt.ToString("o")">
+                     data-date="@(x.PublishedAt.ToString("s") + "Z")">
                     <div class="card h-100 shadow-sm border-0">
                         <div class="card-body d-flex flex-column">
                             <div class="d-flex align-items-start justify-content-between">
@@ -84,7 +82,7 @@
                                 <span class="me-2"><i class="fa-solid fa-location-dot"></i> @x.Location</span>
                                 <span><i class="fa-solid fa-sack-dollar"></i> @FormatMoney(x.Salary)</span>
                             </p>
-                            <p class="small text-muted mb-3">Publicado: @when (@x.PublishedAt.ToString("yyyy-MM-dd"))</p>
+                            <p class="small text-muted mb-3">Publicado: <span class="published-at">@x.PublishedAt.ToString("yyyy-MM-dd")</span></p>
 
                             <p class="text-muted mb-4" style="min-height: 3.5rem;">
                                 Trabaja con un equipo que valora buenas prácticas, colaboración y aprendizaje continuo.
@@ -179,6 +177,25 @@
 
             function normalize(s) { return (s || '').toString().toLowerCase().trim(); }
 
+            // Date.UTC sobre la fecha local evita que un cambio de horario de verano altere la cuenta de días.
+            function calendarDay(date) {
+                return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+            }
+
+            function formatPublished(published, now) {
+                const day = calendarDay(published);
+                const days = (calendarDay(now) - day) / 86400000;
+                const when = days <= 0 ? 'Hoy' : (days === 1 ? 'Ayer' : `Hace ${days} días`);
+                return `${when} (${new Date(day).toISOString().slice(0, 10)})`;
+            }
+
+            function showPublished() {
+                const now = new Date();
+                items.forEach(el => {
+                    el.querySelector('.published-at').textContent = formatPublished(new Date(el.dataset.date), now);
+                });
+            }
+
             function applyFilters() {
                 const q = normalize($q.value), loc = normalize($loc.value), ct = normalize($ct.value);
                 let shown = 0;
@@ -215,6 +232,7 @@
                 toast.show();
             });
 
+            showPublished();
             applySort();
             applyFilters();
 
