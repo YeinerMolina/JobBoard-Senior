@@ -28,6 +28,7 @@ namespace JobBoard.Web.Models.ViewModels.Recruiter
         public decimal Salary { get; set; }
 
         [Required(ErrorMessage = "Seleccione un tipo de contrato.")]
+        [Range((int)ContractType.FullTime, (int)ContractType.Contractor, ErrorMessage = "Seleccione un tipo de contrato.")]
         public ContractType ContractType { get; set; }
 
         public bool IsActive { get; set; } = true;

@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
+using System.Net;
 using System.Web.Mvc;
 using System.Reflection;
 
@@ -46,6 +47,9 @@ namespace JobBoard.Web.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public ActionResult Create(JobOfferForm vm)
         {
+            if (IsContractTypeAltered())
+                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+
             if (!ModelState.IsValid)
             {
                 if (Request.IsAjaxRequest())
@@ -96,6 +100,9 @@ namespace JobBoard.Web.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public ActionResult Edit(int id, JobOfferForm vm)
         {
+            if (IsContractTypeAltered())
+                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+
             if (!ModelState.IsValid)
             {
                 if (Request.IsAjaxRequest())
@@ -138,6 +145,13 @@ namespace JobBoard.Web.Controllers
             Service.Delete(id);
 
             return Json(new { ok = true, id, message = "Oferta eliminada" });
+        }
+
+        private bool IsContractTypeAltered()
+        {
+            // Se revisa el texto recibido porque el enlazador convierte "FullTime,PartTime" en 3.
+            var posted = ValueProvider.GetValue(nameof(JobOfferForm.ContractType))?.AttemptedValue;
+            return posted != string.Empty && GetContractTypeOptions().All(x => x.Value != posted);
         }
 
         private Dictionary<string, string> GetFieldErrors()
