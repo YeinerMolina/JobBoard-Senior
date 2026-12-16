@@ -14,7 +14,7 @@ namespace JobBoard.Tests.Support
 {
     internal static class FormPost
     {
-        public static ActionResult Send(IJobOfferService service, string actionName, NameValueCollection values, bool ajax)
+        public static ActionResult Send(IJobOfferService service, string actionName, NameValueCollection values, bool ajax, int id = 1)
         {
             var controller = new RecruiterController(service, AppMapper.Create());
             var context = new ControllerContext(CreateHttpContext(values, ajax), new RouteData(), controller);
@@ -29,7 +29,7 @@ namespace JobBoard.Tests.Support
             });
 
             var action = new ReflectedControllerDescriptor(typeof(RecruiterController)).FindAction(context, actionName);
-            var parameters = new Dictionary<string, object> { ["id"] = 1, ["vm"] = form };
+            var parameters = new Dictionary<string, object> { ["id"] = id, ["vm"] = form };
 
             // Los filtros se leen de la acción: si alguien quita la validación, las pruebas fallan.
             var executing = new ActionExecutingContext(context, action, parameters);
