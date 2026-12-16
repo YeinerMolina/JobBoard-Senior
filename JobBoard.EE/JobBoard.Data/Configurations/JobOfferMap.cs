@@ -15,6 +15,7 @@ namespace JobBoard.Data.Configurations
             Property(x => x.Location).IsRequired().HasMaxLength(120);
             Property(x => x.Salary).HasPrecision(18, 2);
             Property(x => x.PublishedAt).IsRequired();
+            Property(x => x.RowVersion).IsRowVersion();
         }
     }
 }

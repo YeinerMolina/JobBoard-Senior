@@ -17,6 +17,7 @@ namespace JobBoard.Mapping.Profiles
                 .ForMember(d => d.Id, o => o.Ignore())
                 .ForMember(d => d.PublishedAt, o => o.Ignore())
                 .ForMember(d => d.UpdatedAt, o => o.Ignore())
+                .ForMember(d => d.RowVersion, o => o.Ignore())
                 .ForMember(d => d.ContractType,
                     o => o.MapFrom(src => (int)Enum.Parse(typeof(ContractType), src.ContractType, true)));
 
@@ -25,6 +26,7 @@ namespace JobBoard.Mapping.Profiles
 
                 .ForMember(d => d.PublishedAt, o => o.Ignore())
                 .ForMember(d => d.UpdatedAt, o => o.Ignore())
+                .ForMember(d => d.RowVersion, o => o.Ignore())
                 .ForMember(d => d.ContractType, m =>
                 {
                     m.MapFrom(s => (ContractType)Enum.Parse(typeof(ContractType), s.ContractType, true));

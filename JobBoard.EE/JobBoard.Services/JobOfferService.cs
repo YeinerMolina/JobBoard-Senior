@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using JobBoard.Data;
 using JobBoard.Data.Repository;
 using JobBoard.Data.UnitOfWork;
 using JobBoard.Domain.Entities;
@@ -41,6 +42,28 @@ namespace JobBoard.Services
             _repository.Add(e);
             _uow.SaveChanges();
             return _mapper.Map<JobOfferListDto>(e);
+        }
+
+        public JobOfferUpdateResult Update(int id, JobOfferUpdateDto dto)
+        {
+            var offer = _repository.Find(id);
+            if (offer == null) return JobOfferUpdateResult.NotFound;
+            if (dto.RowVersion == null) return JobOfferUpdateResult.Conflict;
+
+            _mapper.Map(dto, offer);
+            offer.UpdatedAt = DateTime.UtcNow;
+            _repository.SetOriginalVersion(offer, dto.RowVersion);
+
+            try
+            {
+                _uow.SaveChanges();
+            }
+            catch (ConcurrencyException)
+            {
+                return JobOfferUpdateResult.Conflict;
+            }
+
+            return JobOfferUpdateResult.Updated;
         }
 
         public void Delete(int id)

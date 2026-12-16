@@ -14,14 +14,36 @@ namespace JobBoard.Web.Profiles
             CreateMap<JobOfferForm, JobOfferCreateDto>()
                 .ForMember(d => d.ContractType, o => o.MapFrom(s => s.ContractType.ToString()));
 
+            CreateMap<JobOfferForm, JobOfferUpdateDto>()
+                .ForMember(d => d.ContractType, o => o.MapFrom(s => s.ContractType.ToString()))
+                .ForMember(d => d.RowVersion, o => o.MapFrom(s => ParseRowVersion(s.RowVersion)));
+
             CreateMap<JobOfferListDto, JobOfferForm>()
                 .ForMember(d => d.ContractType, o => o.MapFrom(s => Enum.Parse(typeof(ContractType), s.ContractType, true)))
+                .ForMember(d => d.RowVersion, o => o.MapFrom(s => Convert.ToBase64String(s.RowVersion)))
                 .ForMember(d => d.ContractTypeOptions, o => o.Ignore());
 
             CreateMap<JobOfferListDto, JobOfferAdminListItem>();
 
             CreateMap<JobOfferListDto, JobOfferListItem>()
                 .ForMember(d => d.ContractTypeName, o => o.MapFrom(s => GetContractTypeName(s.ContractType)));
+        }
+
+        /// <summary>
+        /// Devuelve null si el texto no es base64; el servicio trata la versión ausente como conflicto.
+        /// </summary>
+        private static byte[] ParseRowVersion(string rowVersion)
+        {
+            if (string.IsNullOrEmpty(rowVersion)) return null;
+
+            try
+            {
+                return Convert.FromBase64String(rowVersion);
+            }
+            catch (FormatException)
+            {
+                return null;
+            }
         }
 
         private static string GetContractTypeName(string contractType)

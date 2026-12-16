@@ -37,6 +37,9 @@ namespace JobBoard.Web.Models.ViewModels.Recruiter
 
         public bool IsActive { get; set; } = true;
 
+        // Texto base64: el enlazador de byte[] lanza una excepción si el valor recibido no es base64.
+        public string RowVersion { get; set; }
+
         public IEnumerable<SelectListItem> ContractTypeOptions =>
             Enum.GetValues(typeof(ContractType)).Cast<ContractType>()
                 .Where(x => x != ContractType.Undefined)

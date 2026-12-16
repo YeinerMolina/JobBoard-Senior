@@ -84,3 +84,16 @@ BEGIN
     PRINT 'La tabla dbo.JobOffers ya tiene datos; no se insertan datos de ejemplo.';
 END
 GO
+
+--*********************************************************
+-- Versión de fila para detectar ediciones al mismo tiempo.
+-- Va aparte del CREATE TABLE para que también llegue a las bases ya creadas.
+--*********************************************************
+
+IF COL_LENGTH(N'dbo.JobOffers', N'RowVersion') IS NULL
+BEGIN
+    ALTER TABLE dbo.JobOffers ADD [RowVersion] ROWVERSION NOT NULL;
+
+    PRINT 'Columna RowVersion agregada a dbo.JobOffers.';
+END
+GO

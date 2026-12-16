@@ -9,5 +9,6 @@ namespace JobBoard.Data.Repository
         JobOffer Find(int id);
         void Add(JobOffer offer);
         void Remove(JobOffer offer);
+        void SetOriginalVersion(JobOffer offer, byte[] version);
     }
 }

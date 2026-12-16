@@ -52,6 +52,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AppDbContext.cs" />
+    <Compile Include="ConcurrencyException.cs" />
     <Compile Include="Configurations\JobOfferMap.cs" />
     <Compile Include="Repositories\IJobOfferRepository.cs" />
     <Compile Include="UnitOfWork\IUnitOfWork.cs" />

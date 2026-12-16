@@ -54,7 +54,26 @@ namespace JobBoard.Web.Controllers
         [HttpPost, ValidateAntiForgeryToken, ValidateJobOfferForm]
         public ActionResult Edit(int id, JobOfferForm vm)
         {
-            //
+            var result = _service.Update(id, _mapper.Map<JobOfferUpdateDto>(vm));
+
+            if (result == JobOfferUpdateResult.NotFound)
+            {
+                if (Request.IsAjaxRequest())
+                    return Json(new { ok = false, message = "La oferta ya no existe." });
+
+                return HttpNotFound();
+            }
+
+            if (result == JobOfferUpdateResult.Conflict)
+            {
+                const string message = "Otra persona modificó esta oferta mientras usted la editaba. Recargue los datos para ver los cambios.";
+
+                if (Request.IsAjaxRequest())
+                    return Json(new { ok = false, conflict = true, message });
+
+                ViewBag.ConflictMessage = message;
+                return View(vm);
+            }
 
             if (Request.IsAjaxRequest())
             {

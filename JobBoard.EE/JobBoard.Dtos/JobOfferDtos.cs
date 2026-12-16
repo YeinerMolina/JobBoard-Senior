@@ -13,6 +13,7 @@ namespace JobBoard.Dtos
         public decimal Salary { get; set; }
         public string ContractType { get; set; }
         public DateTime PublishedAt { get; set; }
+        public byte[] RowVersion { get; set; }
     }
 
 
@@ -31,5 +32,8 @@ namespace JobBoard.Dtos
         public bool IsActive { get; set; } = true;
     }
 
-    public class JobOfferUpdateDto : JobOfferCreateDto { }
+    public class JobOfferUpdateDto : JobOfferCreateDto
+    {
+        public byte[] RowVersion { get; set; }
+    }
 }

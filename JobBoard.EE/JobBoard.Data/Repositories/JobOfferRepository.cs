@@ -25,5 +25,9 @@ namespace JobBoard.Data.Repository
         public void Add(JobOffer offer) => _ctx.JobOffers.Add(offer);
 
         public void Remove(JobOffer offer) => _ctx.JobOffers.Remove(offer);
+
+        // EF compara la versión original con la de la base al guardar; sin esto compararía la recién leída y no la que vio el usuario.
+        public void SetOriginalVersion(JobOffer offer, byte[] version) =>
+            _ctx.Entry(offer).Property(x => x.RowVersion).OriginalValue = version;
     }
 }

@@ -31,5 +31,6 @@ namespace JobBoard.Domain.Entities
         public DateTime PublishedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
         public bool IsActive { get; set; }
+        public byte[] RowVersion { get; set; }
     }
 }

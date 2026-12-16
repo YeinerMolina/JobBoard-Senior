@@ -1,5 +1,8 @@
 ﻿using JobBoard.Domain.Entities;
 using System.Data.Entity;
+using System.Data.Entity.Infrastructure;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace JobBoard.Data
 {
@@ -16,6 +19,30 @@ namespace JobBoard.Data
         }
 
         public virtual DbSet<JobOffer> JobOffers { get; set; }
+
+        public override int SaveChanges()
+        {
+            try
+            {
+                return base.SaveChanges();
+            }
+            catch (DbUpdateConcurrencyException ex)
+            {
+                throw new ConcurrencyException(ex);
+            }
+        }
+
+        public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken)
+        {
+            try
+            {
+                return await base.SaveChangesAsync(cancellationToken);
+            }
+            catch (DbUpdateConcurrencyException ex)
+            {
+                throw new ConcurrencyException(ex);
+            }
+        }
 
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {

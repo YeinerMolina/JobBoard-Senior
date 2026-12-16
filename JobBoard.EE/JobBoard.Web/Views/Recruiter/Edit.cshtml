@@ -2,6 +2,7 @@
 
 @{
     ViewBag.Title = "Editar oferta";
+    var conflictMessage = (string)ViewBag.ConflictMessage;
 }
 
 <section class="container py-4">
@@ -23,6 +24,7 @@
         new { id = "frmEdit", autocomplete = "off" }))
     {
         @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.RowVersion)
 
         <article class="card shadow-sm mb-4">
             <div class="card-body">
@@ -64,6 +66,11 @@
             </div>
         </article>
 
+        <div id="conflictAlert" class="alert alert-warning @(conflictMessage == null ? "d-none" : "")" role="alert">
+            <p id="conflictMessage" class="mb-2">@conflictMessage</p>
+            <a class="btn btn-sm btn-warning" href="@Url.Action("Edit", "Recruiter", new { id = Model.Id })">Recargar datos</a>
+        </div>
+
         <footer class="card-footer d-flex gap-2">
             <button id="btnEdit" type="submit" class="btn btn-primary">
                 <i class="fa-solid fa-floppy-disk me-2"></i>Actualizar
@@ -86,8 +93,16 @@
                 .append(' <span class="spinner-border spinner-border-sm"></span>');
         }
         function crudSuccess(res) {
-            if (!res || !res.ok) {
-                crudFailure(res); return;
+            if (!res) {
+                crudFailure(); return;
+            }
+            if (!res.ok) {
+                if (res.conflict) {
+                    $('#conflictMessage').text(res.message);
+                    $('#conflictAlert').removeClass('d-none');
+                }
+                showToast(res.message || 'No se pudo actualizar', true);
+                return;
             }
             setTimeout(function () { window.location = '@Url.Action("Index", "Recruiter")'; }, 800);
         }

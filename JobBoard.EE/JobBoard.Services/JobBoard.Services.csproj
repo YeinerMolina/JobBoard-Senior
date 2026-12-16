@@ -45,6 +45,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Contracts\IJobOfferService.cs" />
+    <Compile Include="Contracts\JobOfferUpdateResult.cs" />
     <Compile Include="JobOfferService.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
