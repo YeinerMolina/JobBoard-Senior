@@ -81,17 +81,17 @@ namespace JobBoard.Services
             return offer.IsActive;
         }
 
-        public void Delete(int id)
+        public DeleteResult Delete(int id)
         {
             var e = _repository.Find(id);
-            if (e == null) return;
+            if (e == null) return DeleteResult.NotFound;
+
+            // Borrarla perdería las postulaciones recibidas; el reclutador puede desactivarla en su lugar.
+            if (_repository.HasApplications(id)) return DeleteResult.HasApplications;
+
             _repository.Remove(e);
             _uow.SaveChanges();
-        }
-
-        public void Apply(int offerId, string name, string email)
-        {
-            System.Diagnostics.Debug.WriteLine($"APPLY -> OfferId:{offerId} Name:{name} Email:{email}");
+            return DeleteResult.Deleted;
         }
     }
 }

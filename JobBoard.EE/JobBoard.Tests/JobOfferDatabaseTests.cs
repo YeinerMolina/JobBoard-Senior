@@ -108,8 +108,7 @@ namespace JobBoard.Tests
             AddOffersInMixedOrder();
             var id = _context.JobOffers.Single(x => x.Title == "Nueva").Id;
 
-            _service.Delete(id);
-
+            Assert.AreEqual(DeleteResult.Deleted, _service.Delete(id));
             CollectionAssert.AreEquivalent(new[] { "Inactiva", "Antigua" }, _context.JobOffers.Select(x => x.Title).ToArray());
         }
 
@@ -118,8 +117,7 @@ namespace JobBoard.Tests
         {
             AddOffersInMixedOrder();
 
-            _service.Delete(-1);
-
+            Assert.AreEqual(DeleteResult.NotFound, _service.Delete(-1));
             Assert.AreEqual(3, _context.JobOffers.Count());
         }
 

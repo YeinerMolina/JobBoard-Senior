@@ -97,3 +97,41 @@ BEGIN
     PRINT 'Columna RowVersion agregada a dbo.JobOffers.';
 END
 GO
+
+--*********************************************************
+-- Postulaciones
+--*********************************************************
+
+IF OBJECT_ID(N'dbo.JobApplications', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.JobApplications
+    (
+        Id         INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_JobApplications PRIMARY KEY CLUSTERED,
+        JobOfferId INT               NOT NULL,
+        Name       NVARCHAR(120)     NOT NULL,
+        Email      NVARCHAR(254)     NOT NULL,
+        AppliedAt  DATETIME2(0)      NOT NULL CONSTRAINT DF_JobApplications_AppliedAt DEFAULT (SYSUTCDATETIME())
+    );
+
+    PRINT 'Tabla dbo.JobApplications creada.';
+END
+GO
+
+IF OBJECT_ID(N'dbo.FK_JobApplications_JobOffers', N'F') IS NULL
+BEGIN
+    ALTER TABLE dbo.JobApplications
+    ADD CONSTRAINT FK_JobApplications_JobOffers FOREIGN KEY (JobOfferId) REFERENCES dbo.JobOffers(Id);
+
+    PRINT 'Llave foránea FK_JobApplications_JobOffers creada.';
+END
+GO
+
+-- Este índice impide postular dos veces con el mismo correo aunque las solicitudes lleguen a la vez.
+-- JobOfferId va primero porque también lo usa el conteo de postulaciones del listado del reclutador.
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_JobApplications_JobOfferId_Email' AND object_id = OBJECT_ID(N'dbo.JobApplications'))
+BEGIN
+    CREATE UNIQUE NONCLUSTERED INDEX UX_JobApplications_JobOfferId_Email ON dbo.JobApplications (JobOfferId, Email);
+
+    PRINT 'Índice UX_JobApplications_JobOfferId_Email creado.';
+END
+GO

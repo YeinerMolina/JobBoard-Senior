@@ -13,14 +13,23 @@ namespace JobBoard.Data.Repository
             _ctx = ctx;
         }
 
-        public IEnumerable<JobOffer> List(bool onlyActive)
+        public IEnumerable<JobOfferWithApplicationCount> List(bool onlyActive)
         {
             IQueryable<JobOffer> offers = _ctx.JobOffers;
             if (onlyActive) offers = offers.Where(x => x.IsActive);
-            return offers.OrderByDescending(x => x.PublishedAt).ToList();
+
+            // Una sola consulta: SQL Server la resuelve como LEFT OUTER JOIN con COUNT sobre el índice
+            // UX_JobApplications_JobOfferId_Email, y las ofertas sin postulaciones quedan en 0.
+            return offers
+                .GroupJoin(_ctx.JobApplications, offer => offer.Id, application => application.JobOfferId,
+                    (offer, applications) => new JobOfferWithApplicationCount { Offer = offer, ApplicationCount = applications.Count() })
+                .OrderByDescending(x => x.Offer.PublishedAt)
+                .ToList();
         }
 
         public JobOffer Find(int id) => _ctx.JobOffers.Find(id);
+
+        public bool HasApplications(int id) => _ctx.JobApplications.Any(x => x.JobOfferId == id);
 
         public void Add(JobOffer offer) => _ctx.JobOffers.Add(offer);
 

@@ -19,6 +19,7 @@ namespace JobBoard.Data
         }
 
         public virtual DbSet<JobOffer> JobOffers { get; set; }
+        public virtual DbSet<JobApplication> JobApplications { get; set; }
 
         public override int SaveChanges()
         {

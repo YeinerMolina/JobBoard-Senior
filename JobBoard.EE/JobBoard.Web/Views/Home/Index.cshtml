@@ -109,7 +109,7 @@
             <h4 class="fw-bold mb-2">Consejo</h4>
             <p class="text-muted mb-0">
                 Ajusta tu búsqueda con los filtros de arriba y ordena por fecha o salario.
-                La postulación es una simulación: te pediremos solo tu nombre y correo.
+                Para postularte solo te pediremos tu nombre y correo.
             </p>
         </div>
     </section>
@@ -123,23 +123,24 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
 
-            <form id="applyForm" novalidate>
+            <form id="applyForm" action="@Url.Action("Create", "JobApplications")" novalidate>
+                @Html.AntiForgeryToken()
                 <div class="modal-body">
+                    <div id="apply-message" class="alert alert-danger d-none" role="alert"></div>
                     <input type="hidden" id="apply-jobid" name="JobOfferId" />
                     <div class="mb-3">
-                        <label class="form-label">Nombre completo</label>
-                        <input type="text" name="Name" class="form-control" required maxlength="120" />
+                        <label class="form-label" for="apply-name">Nombre completo</label>
+                        <input type="text" id="apply-name" name="Name" class="form-control" required maxlength="120" />
+                        <div class="invalid-feedback" data-error-for="Name"></div>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Correo electrónico</label>
-                        <input type="email" name="Email" class="form-control" required />
-                    </div>
-                    <div class="small text-muted">
-                        * Envío simulado: no se almacena estos datos.
+                        <label class="form-label" for="apply-email">Correo electrónico</label>
+                        <input type="email" id="apply-email" name="Email" class="form-control" required maxlength="254" />
+                        <div class="invalid-feedback" data-error-for="Email"></div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="submit" class="btn btn-success">Enviar postulación</button>
+                    <button type="submit" id="apply-submit" class="btn btn-success">Enviar postulación</button>
                     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
                 </div>
             </form>
@@ -148,16 +149,7 @@
     </div>
 </div>
 
-<div class="position-fixed bottom-0 end-0 p-3" style="z-index:1100">
-    <div id="applyToast" class="toast align-items-center text-bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
-        <div class="d-flex">
-            <div class="toast-body">
-                ¡Tu postulación fue enviada! (evento simulado)
-            </div>
-            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button>
-        </div>
-    </div>
-</div>
+@Html.Partial("~/Views/Shared/_AjaxToast.cshtml")
 
 @section scripts{
     <script>
@@ -174,7 +166,9 @@
             const titleSpan = document.getElementById('apply-jobtitle');
             const idHidden = document.getElementById('apply-jobid');
             const applyForm = document.getElementById('applyForm');
-            const toastEl = document.getElementById('applyToast');
+            const applyMessage = document.getElementById('apply-message');
+            const applySubmit = document.getElementById('apply-submit');
+            const applyGenericError = 'No se pudo enviar la postulación. Intenta de nuevo en unos minutos.';
 
             function normalize(s) { return (s || '').toString().toLowerCase().trim(); }
 
@@ -218,19 +212,37 @@
                 const card = btn.closest('.offer');
                 titleSpan.textContent = card.dataset.title || '';
                 idHidden.value = card.dataset.id || '';
+                showApplyErrors('', {});
             });
+
+            // Los mensajes se insertan con textContent para que nunca se interpreten como HTML.
+            function showApplyErrors(message, errors) {
+                applyMessage.textContent = message;
+                applyMessage.classList.toggle('d-none', !message);
+                applyForm.querySelectorAll('[data-error-for]').forEach(el => {
+                    const error = errors[el.dataset.errorFor] || '';
+                    el.textContent = error;
+                    applyForm.elements[el.dataset.errorFor].classList.toggle('is-invalid', !!error);
+                });
+            }
 
             applyForm.addEventListener('submit', function (e) {
                 e.preventDefault();
+                showApplyErrors('', {});
                 if (!applyForm.checkValidity()) { applyForm.reportValidity(); return; }
 
-                const modal = bootstrap.Modal.getInstance(applyModalEl) || new bootstrap.Modal(applyModalEl);
-                modal.hide();
+                applySubmit.disabled = true;
+                $.ajax({ url: applyForm.action, type: 'POST', data: $(applyForm).serialize() })
+                    .done(function (res) {
+                        if (!res || typeof res.ok !== 'boolean') { showApplyErrors(applyGenericError, {}); return; }
+                        if (!res.ok) { showApplyErrors(res.message || applyGenericError, res.errors || {}); return; }
 
-                applyForm.reset();
-
-                const toast = new bootstrap.Toast(toastEl, { delay: 2500 });
-                toast.show();
+                        bootstrap.Modal.getOrCreateInstance(applyModalEl).hide();
+                        applyForm.reset();
+                        showToast(res.message);
+                    })
+                    .fail(function () { showApplyErrors(applyGenericError, {}); })
+                    .always(function () { applySubmit.disabled = false; });
             });
 
             showPublished();

@@ -11,7 +11,11 @@ namespace JobBoard.Mapping.Profiles
         public JobOfferProfile()
         {
             CreateMap<JobOffer, JobOfferListDto>()
-                .ForMember(d => d.ContractType, o => o.MapFrom(s => ((ContractType)s.ContractType).ToString()));
+                .ForMember(d => d.ContractType, o => o.MapFrom(s => ((ContractType)s.ContractType).ToString()))
+                .ForMember(d => d.ApplicationCount, o => o.Ignore());
+
+            CreateMap<JobOfferWithApplicationCount, JobOfferListDto>()
+                .IncludeMembers(s => s.Offer);
 
             CreateMap<JobOfferCreateDto, JobOffer>()
                 .ForMember(d => d.Id, o => o.Ignore())

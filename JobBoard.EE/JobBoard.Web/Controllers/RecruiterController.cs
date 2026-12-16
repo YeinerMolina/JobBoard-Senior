@@ -107,13 +107,15 @@ namespace JobBoard.Web.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public ActionResult DeleteConfirmed(int id)
         {
-            var dto = _service.Get(id);
-            if (dto == null)
-                return Json(new { ok = false, message = "La oferta ya no existe." });
-
-            _service.Delete(id);
-
-            return Json(new { ok = true, id, message = "Oferta eliminada" });
+            switch (_service.Delete(id))
+            {
+                case DeleteResult.NotFound:
+                    return Json(new { ok = false, message = "La oferta ya no existe." });
+                case DeleteResult.HasApplications:
+                    return Json(new { ok = false, message = "No se puede eliminar una oferta con postulaciones. Puede desactivarla." });
+                default:
+                    return Json(new { ok = true, id, message = "Oferta eliminada" });
+            }
         }
     }
 }

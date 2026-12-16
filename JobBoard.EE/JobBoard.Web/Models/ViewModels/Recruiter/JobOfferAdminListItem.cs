@@ -14,5 +14,6 @@ namespace JobBoard.Web.Models.ViewModels.Recruiter
         public string ContractType { get; set; }
         public DateTime PublishedAt { get; set; }
         public bool IsActive { get; set; }
+        public int ApplicationCount { get; set; }
     }
 }

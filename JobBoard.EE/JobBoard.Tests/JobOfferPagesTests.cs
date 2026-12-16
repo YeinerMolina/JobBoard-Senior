@@ -10,6 +10,7 @@ using Moq;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web.Mvc;
+using System.Web.Script.Serialization;
 
 namespace JobBoard.Tests
 {
@@ -32,6 +33,21 @@ namespace JobBoard.Tests
 
             var offers = (IEnumerable<JobOfferAdminListItem>)view.Model;
             CollectionAssert.AreEqual(new[] { true, false, true }, offers.Select(x => x.IsActive).ToArray());
+        }
+
+        [TestMethod]
+        public void RecruiterListing_ShowsTheApplicationCountOfEachOffer()
+        {
+            _service.Setup(x => x.List(false)).Returns(new[]
+            {
+                new JobOfferListDto { Id = 1, ApplicationCount = 3 },
+                new JobOfferListDto { Id = 2, ApplicationCount = 0 }
+            });
+
+            var view = (ViewResult)new RecruiterController(_service.Object, AppMapper.Create()).Index();
+
+            var offers = (IEnumerable<JobOfferAdminListItem>)view.Model;
+            CollectionAssert.AreEqual(new[] { 3, 0 }, offers.Select(x => x.ApplicationCount).ToArray());
         }
 
         [DataTestMethod]
@@ -85,6 +101,29 @@ namespace JobBoard.Tests
 
             Assert.IsInstanceOfType(result, typeof(HttpStatusCodeResult));
             Assert.AreEqual(404, ((HttpStatusCodeResult)result).StatusCode);
+        }
+
+        [DataTestMethod]
+        [DataRow(DeleteResult.HasApplications, false, "No se puede eliminar una oferta con postulaciones. Puede desactivarla.")]
+        [DataRow(DeleteResult.NotFound, false, "La oferta ya no existe.")]
+        [DataRow(DeleteResult.Deleted, true, "Oferta eliminada")]
+        public void Delete_AnswersTheServiceResult(DeleteResult serviceResult, bool expectedOk, string expectedMessage)
+        {
+            _service.Setup(x => x.Delete(7)).Returns(serviceResult);
+
+            var json = ReadJson(new RecruiterController(_service.Object, AppMapper.Create()).DeleteConfirmed(7));
+
+            Assert.AreEqual(expectedOk, json["ok"]);
+            Assert.AreEqual(expectedMessage, json["message"]);
+            _service.Verify(x => x.Delete(7), Times.Once);
+        }
+
+        // Se serializa y se vuelve a leer para comprobar lo mismo que recibe el navegador.
+        private static Dictionary<string, object> ReadJson(ActionResult result)
+        {
+            Assert.IsInstanceOfType(result, typeof(JsonResult));
+            var serializer = new JavaScriptSerializer();
+            return serializer.Deserialize<Dictionary<string, object>>(serializer.Serialize(((JsonResult)result).Data));
         }
     }
 }

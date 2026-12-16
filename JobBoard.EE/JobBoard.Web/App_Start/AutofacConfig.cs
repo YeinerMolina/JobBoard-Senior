@@ -24,6 +24,7 @@ namespace JobBoard.Web.App_Start
             builder.RegisterType<AppDbContext>().InstancePerRequest();
             builder.RegisterType<UnitOfWork>().As<IUnitOfWork>().InstancePerRequest();
             builder.RegisterType<JobOfferRepository>().As<IJobOfferRepository>().InstancePerRequest();
+            builder.RegisterType<JobApplicationRepository>().As<IJobApplicationRepository>().InstancePerRequest();
 
             var jobBoardAssemblies = BuildManager.GetReferencedAssemblies()
                 .Cast<Assembly>()

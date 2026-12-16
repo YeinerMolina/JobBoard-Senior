@@ -14,6 +14,7 @@ namespace JobBoard.Dtos
         public string ContractType { get; set; }
         public DateTime PublishedAt { get; set; }
         public byte[] RowVersion { get; set; }
+        public int ApplicationCount { get; set; }
     }
 
 
@@ -35,5 +36,12 @@ namespace JobBoard.Dtos
     public class JobOfferUpdateDto : JobOfferCreateDto
     {
         public byte[] RowVersion { get; set; }
+    }
+
+    public enum DeleteResult
+    {
+        Deleted,
+        NotFound,
+        HasApplications
     }
 }

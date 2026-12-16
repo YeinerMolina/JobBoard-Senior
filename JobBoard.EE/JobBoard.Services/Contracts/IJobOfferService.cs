@@ -14,7 +14,6 @@ namespace JobBoard.Services.Contracts
         JobOfferListDto Create(JobOfferCreateDto dto);
         JobOfferUpdateResult Update(int id, JobOfferUpdateDto dto);
         bool? ToggleActive(int id);
-        void Delete(int id);              
-        void Apply(int offerId, string name, string email);
+        DeleteResult Delete(int id);
     }
 }

@@ -33,13 +33,14 @@
                             <th>Salario</th>
                             <th>Publicación</th>
                             <th>Estado</th>
+                            <th>Postulaciones</th>
                             <th style="width:220px;">Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
                         @if (!Model.Any())
                         {
-                            <tr><td colspan="8" class="text-center text-muted py-4">Aún no tienes ofertas.</td></tr>
+                            <tr><td colspan="9" class="text-center text-muted py-4">Aún no tienes ofertas.</td></tr>
                         }
                         else
                         {
@@ -68,6 +69,7 @@
                                             </span>
                                         }
                                     </td>
+                                    <td>@x.ApplicationCount</td>
                                     <td>
                                         <div class="d-flex gap-2">
                                             <a class="btn btn-sm btn-outline-secondary"
@@ -168,7 +170,7 @@
 
                 var $tbody = $('table tbody');
                 if ($tbody.find('tr').length === 0) {
-                    $tbody.append('<tr><td colspan="8" class="text-center text-muted py-4">Aún no tienes ofertas.</td></tr>');
+                    $tbody.append('<tr><td colspan="9" class="text-center text-muted py-4">Aún no tienes ofertas.</td></tr>');
                 }
             });
 

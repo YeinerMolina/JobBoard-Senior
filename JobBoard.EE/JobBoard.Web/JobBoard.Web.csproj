@@ -160,13 +160,16 @@
     <Compile Include="App_Start\FilterConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="Controllers\HomeController.cs" />
+    <Compile Include="Controllers\JobApplicationsController.cs" />
     <Compile Include="Controllers\RecruiterController.cs" />
+    <Compile Include="Filters\ValidateJobApplicationFormAttribute.cs" />
     <Compile Include="Filters\ValidateJobOfferFormAttribute.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
     <Compile Include="Models\ViewModels\Recruiter\JobOfferAdminListItem.cs" />
     <Compile Include="Models\ViewModels\Recruiter\JobOfferForm.cs" />
+    <Compile Include="Models\ViewModels\Candidate\JobApplicationForm.cs" />
     <Compile Include="Models\ViewModels\Candidate\JobOfferIndex.cs" />
     <Compile Include="Profiles\JobOfferViewModelProfile.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

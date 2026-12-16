@@ -25,6 +25,8 @@ namespace JobBoard.Web.Profiles
 
             CreateMap<JobOfferListDto, JobOfferAdminListItem>();
 
+            CreateMap<JobApplicationForm, JobApplicationCreateDto>();
+
             CreateMap<JobOfferListDto, JobOfferListItem>()
                 .ForMember(d => d.ContractTypeName, o => o.MapFrom(s => GetContractTypeName(s.ContractType)));
         }
