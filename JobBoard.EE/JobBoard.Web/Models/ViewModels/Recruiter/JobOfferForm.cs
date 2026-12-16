@@ -1,6 +1,8 @@
 ﻿using JobBoard.Common.Enums;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Linq;
 using System.Web.Mvc;
 
 namespace JobBoard.Web.Models.ViewModels.Recruiter
@@ -9,6 +11,8 @@ namespace JobBoard.Web.Models.ViewModels.Recruiter
     {
         // En el navegador, [Required] acepta textos formados solo por espacios.
         private const string NotBlankPattern = @"^\s*\S[\s\S]*$";
+
+        public int Id { get; set; }
 
         [Required(ErrorMessage = "Ingrese el título.")]
         [RegularExpression(NotBlankPattern, ErrorMessage = "Ingrese el título.")]
@@ -33,6 +37,9 @@ namespace JobBoard.Web.Models.ViewModels.Recruiter
 
         public bool IsActive { get; set; } = true;
 
-        public IEnumerable<SelectListItem> ContractTypeOptions { get; set; }
+        public IEnumerable<SelectListItem> ContractTypeOptions =>
+            Enum.GetValues(typeof(ContractType)).Cast<ContractType>()
+                .Where(x => x != ContractType.Undefined)
+                .Select(x => new SelectListItem { Text = x.GetDisplayName(), Value = ((int)x).ToString() });
     }
 }

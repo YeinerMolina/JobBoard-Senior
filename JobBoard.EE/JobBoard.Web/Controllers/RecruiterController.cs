@@ -1,12 +1,9 @@
 ﻿using AutoMapper;
-using JobBoard.Common.Enums;
 using JobBoard.Dtos;
 using JobBoard.Services.Contracts;
+using JobBoard.Web.Filters;
 using JobBoard.Web.Models.ViewModels.Recruiter;
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Net;
 using System.Web.Mvc;
 
 namespace JobBoard.Web.Controllers
@@ -31,27 +28,12 @@ namespace JobBoard.Web.Controllers
 
         public ActionResult Create()
         {
-            var vm = new JobOfferForm
-            {
-                ContractTypeOptions = GetContractTypeOptions()
-            };
-            return View(vm);
+            return View(new JobOfferForm());
         }
 
-        [HttpPost, ValidateAntiForgeryToken]
+        [HttpPost, ValidateAntiForgeryToken, ValidateJobOfferForm]
         public ActionResult Create(JobOfferForm vm)
         {
-            if (IsContractTypeAltered())
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
-
-            if (!ModelState.IsValid)
-            {
-                if (Request.IsAjaxRequest())
-                    return Json(new { ok = false, message = "Revise los campos marcados.", errors = GetFieldErrors() });
-                vm.ContractTypeOptions = GetContractTypeOptions();
-                return View(vm);
-            }
-
             _service.Create(_mapper.Map<JobOfferCreateDto>(vm));
 
             if (Request.IsAjaxRequest())
@@ -66,27 +48,12 @@ namespace JobBoard.Web.Controllers
             var response = _service.Get(id);
             if (response == null) return HttpNotFound();
 
-            var vm = _mapper.Map<JobOfferForm>(response);
-            vm.ContractTypeOptions = GetContractTypeOptions(vm.ContractType);
-            ViewBag.Id = id;
-            return View(vm);
+            return View(_mapper.Map<JobOfferForm>(response));
         }
 
-        [HttpPost, ValidateAntiForgeryToken]
+        [HttpPost, ValidateAntiForgeryToken, ValidateJobOfferForm]
         public ActionResult Edit(int id, JobOfferForm vm)
         {
-            if (IsContractTypeAltered())
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
-
-            if (!ModelState.IsValid)
-            {
-                if (Request.IsAjaxRequest())
-                    return Json(new { ok = false, message = "Datos inválidos" });
-                vm.ContractTypeOptions = GetContractTypeOptions(vm.ContractType);
-                ViewBag.Id = id;
-                return View(vm);
-            }
-
             //
 
             if (Request.IsAjaxRequest())
@@ -120,33 +87,6 @@ namespace JobBoard.Web.Controllers
             _service.Delete(id);
 
             return Json(new { ok = true, id, message = "Oferta eliminada" });
-        }
-
-        private bool IsContractTypeAltered()
-        {
-            // Se revisa el texto recibido porque el enlazador convierte "FullTime,PartTime" en 3.
-            var posted = ValueProvider.GetValue(nameof(JobOfferForm.ContractType))?.AttemptedValue;
-            return posted != string.Empty && GetContractTypeOptions().All(x => x.Value != posted);
-        }
-
-        private Dictionary<string, string> GetFieldErrors()
-        {
-            return ModelState
-                .Where(x => x.Value.Errors.Count > 0)
-                .ToDictionary(x => x.Key, x => x.Value.Errors[0].ErrorMessage);
-        }
-
-        private static IEnumerable<SelectListItem> GetContractTypeOptions(ContractType? selected = null, bool includeUndefined = false)
-        {
-            var all = Enum.GetValues(typeof(ContractType)).Cast<ContractType>();
-            if (!includeUndefined) all = all.Where(x => x != ContractType.Undefined);
-
-            return all.Select(x => new SelectListItem
-            {
-                Text = x.GetDisplayName(),
-                Value = ((int)x).ToString(),
-                Selected = selected.HasValue && x == selected.Value
-            });
         }
     }
 }

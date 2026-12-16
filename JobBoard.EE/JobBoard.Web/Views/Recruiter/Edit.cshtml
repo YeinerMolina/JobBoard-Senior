@@ -11,7 +11,7 @@
 
     @using (Ajax.BeginForm(
         "Edit", "Recruiter",
-        new { id = ViewBag.Id },
+        new { id = Model.Id },
         new AjaxOptions
         {
             HttpMethod = "POST",
