@@ -4,54 +4,74 @@
     ViewBag.Title = "Editar oferta";
 }
 
-@using (Ajax.BeginForm(
-    "Edit", "Recruiter",
-    new { id = ViewBag.Id },
-    new AjaxOptions
+<section class="container py-4">
+    <header>
+        <h1 class="h3 mb-4"><i class="fa-solid fa-pen-to-square me-2"></i>Editar oferta</h1>
+    </header>
+
+    @using (Ajax.BeginForm(
+        "Edit", "Recruiter",
+        new { id = ViewBag.Id },
+        new AjaxOptions
+        {
+            HttpMethod = "POST",
+            OnBegin = "crudBegin",
+            OnSuccess = "crudSuccess",
+            OnFailure = "crudFailure",
+            OnComplete = "crudComplete"
+        },
+        new { id = "frmEdit", autocomplete = "off" }))
     {
-        HttpMethod = "POST",
-        OnBegin = "crudBegin",
-        OnSuccess = "crudSuccess",
-        OnFailure = "crudFailure",
-        OnComplete = "crudComplete"
-    },
-    new { id = "frmEdit", autocomplete = "off" }))
-{
-    @Html.AntiForgeryToken()
+        @Html.AntiForgeryToken()
 
+        <article class="card shadow-sm mb-4">
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        @Html.Label("Título", new { @class = "form-label" })
+                        @Html.TextBoxFor(m => m.Title, new { @class = "form-control w-100", maxlength = "120" })
+                        @Html.ValidationMessageFor(m => m.Title, "", new { @class = "text-danger" })
+                    </div>
+                    <div class="col-md-6">
+                        @Html.Label("Ubicación", new { @class = "form-label" })
+                        @Html.TextBoxFor(m => m.Location, new { @class = "form-control", maxlength = "120" })
+                        @Html.ValidationMessageFor(m => m.Location, "", new { @class = "text-danger" })
+                    </div>
 
-    @Html.Label("Título", new { @class = "form-label" })
-    @Html.TextBoxFor(m => m.Title, new { @class = "form-control w-100", maxlength = "120" })
-    @Html.ValidationMessageFor(m => m.Title, "", new { @class = "text-danger" })
+                    <div class="col-12">
+                        @Html.Label("Descripción", new { @class = "form-label" })
+                        @Html.TextAreaFor(m => m.Description, 6, 50, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.Description, "", new { @class = "text-danger" })
+                    </div>
 
-    @Html.Label("Ubicación", new { @class = "form-label" })
-    @Html.TextBoxFor(m => m.Location, new { @class = "form-control", maxlength = "120" })
-    @Html.ValidationMessageFor(m => m.Location, "", new { @class = "text-danger" })
+                    <div class="col-md-4">
+                        @Html.Label("Salario (COP)", new { @class = "form-label" })
+                        @Html.TextBoxFor(m => m.Salary, new { @class = "form-control", type = "number", step = "0.01", min = "0" })
+                        @Html.ValidationMessageFor(m => m.Salary, "", new { @class = "text-danger" })
+                    </div>
+                    <div class="col-md-4">
+                        @Html.Label("Contrato", new { @class = "form-label" })
+                        @Html.DropDownListFor(m => m.ContractType, Model.ContractTypeOptions, "Seleccione...", new { @class = "form-select" })
+                        @Html.ValidationMessageFor(m => m.ContractType, "", new { @class = "text-danger" })
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <div class="form-check">
+                            @Html.CheckBoxFor(m => m.IsActive, new { @class = "form-check-input", id = "isAct" })
+                            <label class="form-check-label" for="isAct">Oferta activa</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </article>
 
-    @Html.Label("Descripción", new { @class = "form-label" })
-    @Html.TextAreaFor(m => m.Description, 6, 50, new { @class = "form-control" })
-    @Html.ValidationMessageFor(m => m.Description, "", new { @class = "text-danger" })
-
-    @Html.Label("Salario (COP)", new { @class = "form-label" })
-    @Html.TextBoxFor(m => m.Salary, new { @class = "form-control", type = "number", step = "0.01", min = "0" })
-    @Html.ValidationMessageFor(m => m.Salary, "", new { @class = "text-danger" })
-
-    @Html.Label("Contrato", new { @class = "form-label" })
-    @Html.DropDownListFor(m => m.ContractType, Model.ContractTypeOptions, "Seleccione...", new { @class = "form-select" })
-    @Html.ValidationMessageFor(m => m.ContractType, "", new { @class = "text-danger" })
-
-    <div class="form-check">
-        @Html.CheckBoxFor(m => m.IsActive, new { @class = "form-check-input", id = "isAct" })
-        <label class="form-check-label" for="isAct">Oferta activa</label>
-    </div>
-
-    <div class="card-footer d-flex gap-2">
-        <button id="btnEdit" type="submit">
-            <i class="fa-solid fa-floppy-disk me-2"></i>Actualizar
-        </button>
-        <a href="@Url.Action("Index","Recruiter",new { area = "Recruiter" })">Volver</a>
-    </div>
-}
+        <footer class="card-footer d-flex gap-2">
+            <button id="btnEdit" type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-floppy-disk me-2"></i>Actualizar
+            </button>
+            <a class="btn btn-outline-secondary" href="@Url.Action("Index","Recruiter",new { area = "Recruiter" })">Volver</a>
+        </footer>
+    }
+</section>
 
 @Html.Partial("~/Views/Shared/_AjaxToast.cshtml")
 
