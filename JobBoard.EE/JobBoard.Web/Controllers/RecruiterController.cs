@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using JobBoard.Data;
 using JobBoard.Dtos;
 using JobBoard.Services.Contracts;
 using JobBoard.Web.Filters;
@@ -88,12 +89,19 @@ namespace JobBoard.Web.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public ActionResult Toggle(int id)
         {
-            var dto = _service.Get(id);
-            if (dto == null) return Json(new { ok = false, message = "Oferta no encontrada" });
+            bool? active;
+            try
+            {
+                active = _service.ToggleActive(id);
+            }
+            catch (ConcurrencyException)
+            {
+                return Json(new { ok = false, message = "Otra persona modificó esta oferta en este momento. Recargue la página e intente de nuevo." });
+            }
 
-            var newActive = !dto.IsActive;
+            if (active == null) return Json(new { ok = false, message = "Oferta no encontrada" });
 
-            return Json(new { ok = true, active = newActive });
+            return Json(new { ok = true, active = active.Value });
         }
 
         [HttpPost, ValidateAntiForgeryToken]

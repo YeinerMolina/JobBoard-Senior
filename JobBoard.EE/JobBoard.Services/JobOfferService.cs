@@ -66,6 +66,21 @@ namespace JobBoard.Services
             return JobOfferUpdateResult.Updated;
         }
 
+        /// <summary>
+        /// Lanza ConcurrencyException si otra persona cambió o eliminó la oferta entre la lectura y el guardado.
+        /// </summary>
+        public bool? ToggleActive(int id)
+        {
+            var offer = _repository.Find(id);
+            if (offer == null) return null;
+
+            offer.IsActive = !offer.IsActive;
+            offer.UpdatedAt = DateTime.UtcNow;
+            _uow.SaveChanges();
+
+            return offer.IsActive;
+        }
+
         public void Delete(int id)
         {
             var e = _repository.Find(id);
